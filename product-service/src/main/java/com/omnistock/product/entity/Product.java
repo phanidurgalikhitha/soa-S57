@@ -4,6 +4,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 
 @Entity
 public class Product {
@@ -12,12 +15,16 @@ public class Product {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "name is required")
     private String name;
 
     private String description;
 
+    @NotNull(message = "price is required")
+    @PositiveOrZero(message = "price must not be negative")
     private Double price;
 
+    @PositiveOrZero(message = "quantity must not be negative")
     private Integer quantity;
 
     public Product() {

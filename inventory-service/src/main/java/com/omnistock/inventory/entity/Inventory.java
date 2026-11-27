@@ -4,6 +4,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 
 @Entity
 public class Inventory {
@@ -12,12 +15,18 @@ public class Inventory {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull(message = "productId is required")
     private Long productId;
 
+    @NotBlank(message = "warehouse is required")
     private String warehouse;
 
+    @NotNull(message = "quantity is required")
+    @PositiveOrZero(message = "quantity must not be negative")
     private Integer quantity;
 
+    @NotNull(message = "reorderLevel is required")
+    @PositiveOrZero(message = "reorderLevel must not be negative")
     private Integer reorderLevel;
 
     public Inventory() {

@@ -3,48 +3,34 @@ package com.omnistock.order.service;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
 
+import com.omnistock.order.client.InventoryClient;
 import com.omnistock.order.entity.Order;
+import com.omnistock.order.exception.ResourceNotFoundException;
 import com.omnistock.order.repository.OrderRepository;
 
 @Service
 public class OrderService {
 
     private final OrderRepository orderRepository;
-    private final RestClient.Builder restClientBuilder;
+    private final InventoryClient inventoryClient;
 
     public OrderService(
             OrderRepository orderRepository,
-            RestClient.Builder restClientBuilder) {
+            InventoryClient inventoryClient) {
 
         this.orderRepository = orderRepository;
-        this.restClientBuilder = restClientBuilder;
+        this.inventoryClient = inventoryClient;
     }
 
     public Order createOrder(Order order) {
 
-        String inventoryUrl =
-                "http://localhost:8082/inventory/reduce/"
-                + order.getProductId()
-                + "/"
-                + order.getQuantity();
+        // Throws if the product has no stock record, stock is insufficient,
+        // or inventory-service cannot be reached. In all of those cases the
+        // order is NOT saved.
+        inventoryClient.reduceStock(order.getProductId(), order.getQuantity());
 
-        RestClient restClient = restClientBuilder.build();
-
-        try {
-
-            restClient.put()
-                    .uri(inventoryUrl)
-                    .retrieve()
-                    .body(String.class);
-
-        } catch (Exception e) {
-
-            throw new RuntimeException(
-                    "Unable to update inventory. Order was not created.");
-        }
-
+        order.setId(null);
         order.setStatus("PLACED");
 
         return orderRepository.save(order);
@@ -55,6 +41,8 @@ public class OrderService {
     }
 
     public Order getOrderById(Long id) {
-        return orderRepository.findById(id).orElse(null);
+        return orderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Order not found with id " + id));
     }
 }

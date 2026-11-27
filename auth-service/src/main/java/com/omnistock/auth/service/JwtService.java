@@ -3,31 +3,51 @@ package com.omnistock.auth.service;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
+import javax.crypto.SecretKey;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
 @Service
 public class JwtService {
 
-    private final String secretKey =
-            "OmniStockSecretKeyForJwtAuthentication2026";
+    private final SecretKey key;
+    private final long expirationMs;
 
-    public String generateToken(String username) {
+    public JwtService(
+            @Value("${jwt.secret}") String secret,
+            @Value("${jwt.expiration-ms:3600000}") long expirationMs) {
+
+        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        this.expirationMs = expirationMs;
+    }
+
+    public String generateToken(String username, String role) {
 
         Date now = new Date();
 
-        Date expiry =
-                new Date(now.getTime() + 1000 * 60 * 60);
-
         return Jwts.builder()
                 .subject(username)
+                .claim("role", role)
                 .issuedAt(now)
-                .expiration(expiry)
-                .signWith(
-                        Keys.hmacShaKeyFor(
-                                secretKey.getBytes(StandardCharsets.UTF_8)))
+                .expiration(new Date(now.getTime() + expirationMs))
+                .signWith(key)
                 .compact();
+    }
+
+    /**
+     * Verifies the signature and expiry and returns the claims.
+     * Throws a {@link io.jsonwebtoken.JwtException} if the token is invalid.
+     */
+    public Claims parseToken(String token) {
+        return Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 }
