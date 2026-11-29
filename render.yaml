@@ -1,0 +1,119 @@
+
+services:
+  # 1. Eureka Server
+  - type: web
+    name: omnistock-eureka
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: eureka-server
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: PORT
+        value: 10000
+
+  # 2. API Gateway
+  - type: web
+    name: omnistock-gateway
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: api-gateway
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: EUREKA_SERVER_URL
+        value: http://omnistock-eureka:10000/eureka/
+      - key: JWT_SECRET
+        sync: false
+
+  # 3. Authentication
+  - type: web
+    name: omnistock-auth
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: auth-service
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: EUREKA_SERVER_URL
+        value: http://omnistock-eureka:10000/eureka/
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+
+  # 4. Product Service
+  - type: web
+    name: omnistock-product
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: product-service
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: EUREKA_SERVER_URL
+        value: http://omnistock-eureka:10000/eureka/
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+
+  # 5. Inventory Service
+  - type: web
+    name: omnistock-inventory
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: inventory-service
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: EUREKA_SERVER_URL
+        value: http://omnistock-eureka:10000/eureka/
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+
+  # 6. Order Service
+  - type: web
+    name: omnistock-order
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: order-service
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: EUREKA_SERVER_URL
+        value: http://omnistock-eureka:10000/eureka/
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
